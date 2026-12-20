@@ -1,0 +1,866 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>NutriBot</title>
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" type="image/png" href="./icons/icon.png">
+<link rel="apple-touch-icon" href="./icons/icon.png">
+<meta name="theme-color" content="#0a0e27">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="NutriBot">
+<meta name="mobile-web-app-capable" content="yes">
+
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --bg-1: #0a0e27; --glass: rgba(255,255,255,0.04);
+  --glass-hover: rgba(255,255,255,0.07);
+  --glass-border: rgba(255,255,255,0.08);
+  --text: #e8ecff; --text-dim: #8892b8; --text-mute: #5a6488;
+  --cyan: #00f0ff; --purple: #b026ff; --pink: #ff2e97;
+  --green: #00ff9d; --orange: #ffb700; --danger: #ff3b5c;
+  --grad-primary: linear-gradient(135deg,#00f0ff 0%,#b026ff 100%);
+  --grad-success: linear-gradient(135deg,#00ff9d 0%,#00f0ff 100%);
+}
+html { scroll-behavior: smooth; }
+body {
+  font-family: -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;
+  background: var(--bg-1); color: var(--text);
+  min-height: 100vh; padding-bottom: 100px;
+  -webkit-font-smoothing: antialiased; overflow-x: hidden; position: relative;
+}
+body::before {
+  content: ''; position: fixed; inset: 0;
+  background:
+    radial-gradient(ellipse at 20% 0%,rgba(176,38,255,0.15) 0%,transparent 50%),
+    radial-gradient(ellipse at 80% 100%,rgba(0,240,255,0.12) 0%,transparent 50%),
+    radial-gradient(ellipse at 50% 50%,rgba(255,46,151,0.05) 0%,transparent 70%);
+  z-index: -2; pointer-events: none;
+}
+body::after {
+  content: ''; position: fixed; inset: 0;
+  background-image:
+    radial-gradient(1px 1px at 20% 30%,rgba(255,255,255,0.4),transparent),
+    radial-gradient(1px 1px at 80% 10%,rgba(255,255,255,0.3),transparent),
+    radial-gradient(1px 1px at 40% 70%,rgba(255,255,255,0.35),transparent),
+    radial-gradient(2px 2px at 90% 60%,rgba(0,240,255,0.5),transparent),
+    radial-gradient(1px 1px at 10% 90%,rgba(176,38,255,0.4),transparent);
+  background-size: 800px 800px; z-index: -1;
+  pointer-events: none; opacity: 0.6;
+}
+.container { max-width: 500px; margin: 0 auto; padding: 16px; }
+header {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 14px 20px; background: rgba(10,14,39,0.7);
+  backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+  border-bottom: 1px solid var(--glass-border);
+  position: sticky; top: 0; z-index: 100;
+}
+header h1 {
+  font-size: 18px; font-weight: 800; letter-spacing: -0.5px;
+  background: var(--grad-primary);
+  -webkit-background-clip: text; background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.theme-btn {
+  background: var(--glass); border: 1px solid var(--glass-border);
+  border-radius: 12px; width: 40px; height: 40px;
+  cursor: pointer; color: var(--text); font-size: 18px;
+  display: flex; align-items: center; justify-content: center;
+}
+.card {
+  background: var(--glass);
+  backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+  border: 1px solid var(--glass-border);
+  border-radius: 20px; padding: 18px; margin-bottom: 14px;
+  animation: fadeIn 0.4s ease-out;
+}
+.card h2 { font-size: 14px; font-weight: 700; margin-bottom: 12px; }
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+label {
+  display: block; font-size: 12px; color: var(--text-dim);
+  margin-bottom: 6px; font-weight: 500;
+  text-transform: uppercase; letter-spacing: 0.5px;
+}
+input, select {
+  width: 100%; padding: 12px 14px; border-radius: 12px;
+  border: 1px solid var(--glass-border);
+  background: rgba(255,255,255,0.03); color: var(--text);
+  font-family: inherit; font-size: 15px;
+}
+input:focus, select:focus {
+  outline: none; border-color: var(--cyan);
+  box-shadow: 0 0 0 3px rgba(0,240,255,0.15);
+}
+select option { background: #131a3d; color: var(--text); }
+.btn {
+  width: 100%; padding: 14px 20px; border-radius: 14px; border: none;
+  cursor: pointer; font-family: inherit; font-size: 15px; font-weight: 700;
+}
+.btn:active { transform: scale(0.97); }
+.btn-primary {
+  background: var(--grad-primary); color: #000;
+  box-shadow: 0 4px 20px rgba(0,240,255,0.35);
+}
+.btn-ghost {
+  background: var(--glass); color: var(--text);
+  border: 1px solid var(--glass-border);
+}
+.btn-sm { padding: 8px 14px; font-size: 13px; width: auto; border-radius: 10px; }
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+.ring-wrap { display: flex; justify-content: center; padding: 12px 0; }
+.ring { position: relative; width: 200px; height: 200px; }
+.ring svg { transform: rotate(-90deg); filter: drop-shadow(0 0 12px rgba(0,240,255,0.4)); }
+.ring-center {
+  position: absolute; inset: 0; display: flex;
+  flex-direction: column; align-items: center; justify-content: center;
+}
+.ring-num {
+  font-size: 42px; font-weight: 900; letter-spacing: -1px;
+  background: var(--grad-primary);
+  -webkit-background-clip: text; background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.ring-label { font-size: 13px; color: var(--text-dim); }
+.macro { margin-bottom: 12px; }
+.macro:last-child { margin-bottom: 0; }
+.macro-head {
+  display: flex; justify-content: space-between;
+  font-size: 12px; margin-bottom: 6px;
+  color: var(--text-dim); font-weight: 600;
+}
+.macro-bar {
+  height: 10px; border-radius: 999px;
+  background: rgba(255,255,255,0.06); overflow: hidden;
+}
+.macro-fill {
+  height: 100%; border-radius: 999px;
+  transition: width 0.6s cubic-bezier(0.4,0,0.2,1);
+}
+nav {
+  position: fixed; bottom: 0; left: 0; right: 0;
+  background: rgba(10,14,39,0.85);
+  backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+  border-top: 1px solid var(--glass-border);
+  display: grid; grid-template-columns: repeat(5,1fr);
+  z-index: 100; padding: 6px 0;
+}
+nav button {
+  background: none; border: none; padding: 10px 4px;
+  font-size: 10px; font-weight: 600; color: var(--text-mute);
+  cursor: pointer; display: flex; flex-direction: column;
+  align-items: center; gap: 3px;
+}
+nav button .icon { font-size: 20px; }
+nav button.active { color: var(--cyan); }
+.page { display: none; }
+.page.active { display: block; animation: fadeIn 0.3s ease-out; }
+.search-result {
+  padding: 12px 14px; border-radius: 12px; cursor: pointer;
+  display: flex; justify-content: space-between; align-items: center;
+  background: rgba(255,255,255,0.02); margin-bottom: 6px;
+}
+.search-result:hover { background: rgba(0,240,255,0.08); }
+.search-result .name { font-weight: 600; font-size: 14px; }
+.search-result .meta { font-size: 12px; color: var(--text-dim); }
+.search-result .plus { color: var(--cyan); font-size: 22px; font-weight: 700; }
+.entry {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 10px 0; border-bottom: 1px solid rgba(255,255,255,0.05);
+  font-size: 14px;
+}
+.entry:last-child { border-bottom: none; }
+.entry .del {
+  color: var(--danger); cursor: pointer;
+  background: rgba(255,59,92,0.1); border: 1px solid rgba(255,59,92,0.3);
+  border-radius: 8px; width: 28px; height: 28px; font-size: 14px;
+  display: flex; align-items: center; justify-content: center;
+}
+.meal-header {
+  display: flex; justify-content: space-between; align-items: center;
+  margin-bottom: 10px; font-weight: 700; font-size: 15px;
+}
+.meal-header .kcal { color: var(--cyan); font-size: 13px; font-weight: 700; }
+.tip-card {
+  background: linear-gradient(135deg,rgba(176,38,255,0.15),rgba(0,240,255,0.1));
+  border-color: rgba(176,38,255,0.3);
+}
+.tip-card h2 { color: #d4b3ff; }
+.notice { font-size: 13px; color: var(--text-dim); text-align: center; padding: 14px; }
+.status-text { text-align: center; font-size: 13px; color: var(--text-dim); margin-top: 6px; }
+.stat-label {
+  font-size: 11px; color: var(--text-dim);
+  text-transform: uppercase; letter-spacing: 0.5px; font-weight: 600;
+}
+.stat-value {
+  font-size: 20px; font-weight: 800; margin: 6px 0;
+  background: var(--grad-success);
+  -webkit-background-clip: text; background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.info-row {
+  display: flex; justify-content: space-between;
+  padding: 8px 0; border-bottom: 1px solid rgba(255,255,255,0.05);
+  font-size: 14px;
+}
+.info-row .label { color: var(--text-dim); font-size: 13px; }
+.info-row .value { font-weight: 700; color: var(--cyan); }
+.preview-card {
+  background: linear-gradient(135deg,rgba(0,240,255,0.12),rgba(176,38,255,0.12));
+  border-color: rgba(0,240,255,0.3);
+}
+.preview-kcal {
+  font-size: 32px; font-weight: 900;
+  background: var(--grad-primary);
+  -webkit-background-clip: text; background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.chart-row { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; font-size: 13px; }
+.chart-date { width: 40px; color: var(--text-dim); font-size: 11px; }
+.chart-bar-wrap { flex: 1; height: 22px; background: rgba(255,255,255,0.05); border-radius: 8px; overflow: hidden; }
+.chart-bar { height: 100%; border-radius: 8px; transition: width 0.5s; }
+.chart-value { width: 50px; text-align: right; color: var(--text-dim); font-size: 12px; }
+#error-banner {
+  display: none; position: fixed; top: 0; left: 0; right: 0;
+  background: linear-gradient(135deg,#ff3b5c,#b026ff);
+  color: #fff; padding: 12px 16px; font-size: 13px; z-index: 9999;
+}
+#error-banner.show { display: block; }
+</style>
+</head>
+<body>
+
+<div id="error-banner">
+  <strong>Ошибка:</strong> <span id="error-text">—</span>
+</div>
+
+<header>
+  <h1>⚡ NUTRIBOT</h1>
+  <button class="theme-btn" id="theme-btn">✨</button>
+</header>
+
+<div class="container">
+  <div id="onboarding" class="page">
+    <div class="card">
+      <h2>👋 Добро пожаловать</h2>
+      <p style="font-size:13px;color:var(--text-dim)">Пара вопросов — и рассчитаем твою норму калорий и БЖУ.</p>
+    </div>
+    <div class="card">
+      <label>Пол</label>
+      <select id="ob-sex">
+        <option value="f">Женский</option>
+        <option value="m">Мужской</option>
+      </select>
+    </div>
+    <div class="card grid-2">
+      <div><label>Возраст</label><input id="ob-age" type="number" value="30"></div>
+      <div><label>Рост, см</label><input id="ob-height" type="number" value="165"></div>
+      <div><label>Вес, кг</label><input id="ob-weight" type="number" value="70"></div>
+      <div><label>Цель, кг</label><input id="ob-target" type="number" value="60"></div>
+    </div>
+    <div class="card">
+      <label>Срок (недель)</label>
+      <input id="ob-weeks" type="number" value="12">
+    </div>
+    <div class="card">
+      <label>Активность</label>
+      <select id="ob-activity">
+        <option value="1.2">Сидячий</option>
+        <option value="1.375" selected>Лёгкий</option>
+        <option value="1.55">Средний</option>
+        <option value="1.725">Высокий</option>
+        <option value="1.9">Очень высокий</option>
+      </select>
+    </div>
+    <div class="card">
+      <label>Тип питания</label>
+      <select id="ob-diet">
+        <option value="regular">Обычное</option>
+        <option value="vegetarian">Вегетарианское</option>
+        <option value="vegan">Веган</option>
+        <option value="keto">Кето</option>
+        <option value="lowcarb">Низкоуглеводное</option>
+      </select>
+    </div>
+    <div class="card preview-card">
+      <div style="font-size:12px;color:var(--text-dim);text-transform:uppercase;font-weight:600">Твоя норма</div>
+      <div id="preview-kcal" class="preview-kcal">— ккал/день</div>
+      <div id="preview-macros" style="font-size:13px;color:var(--text-dim);margin-top:6px">—</div>
+      <div id="preview-date" style="font-size:13px;color:var(--text-dim);margin-top:4px">—</div>
+    </div>
+    <button class="btn btn-primary" id="btn-start">🚀 НАЧАТЬ</button>
+  </div>
+
+  <div id="today" class="page">
+    <div class="card">
+      <div class="ring-wrap">
+        <div class="ring">
+          <svg width="200" height="200">
+            <defs>
+              <linearGradient id="ringGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#00f0ff"/>
+                <stop offset="100%" stop-color="#b026ff"/>
+              </linearGradient>
+            </defs>
+            <circle cx="100" cy="100" r="88" fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="14"/>
+            <circle id="ring-progress" cx="100" cy="100" r="88" fill="none" stroke="url(#ringGrad)" stroke-width="14" stroke-linecap="round" stroke-dasharray="552.92" stroke-dashoffset="552.92" style="transition:stroke-dashoffset 0.6s"/>
+          </svg>
+          <div class="ring-center">
+            <div class="ring-num" id="ring-consumed">0</div>
+            <div class="ring-label" id="ring-target">/ 0 ккал</div>
+          </div>
+        </div>
+      </div>
+      <div id="status-text" class="status-text"></div>
+    </div>
+    <div class="card">
+      <div class="macro"><div class="macro-head"><span>🥩 БЕЛКИ</span><span id="p-label">0 / 0 г</span></div><div class="macro-bar"><div class="macro-fill" id="p-bar" style="background:linear-gradient(90deg,#00ff9d,#00f0ff);width:0%"></div></div></div>
+      <div class="macro"><div class="macro-head"><span>🥑 ЖИРЫ</span><span id="f-label">0 / 0 г</span></div><div class="macro-bar"><div class="macro-fill" id="f-bar" style="background:linear-gradient(90deg,#ffb700,#ff2e97);width:0%"></div></div></div>
+      <div class="macro"><div class="macro-head"><span>🍞 УГЛЕВОДЫ</span><span id="c-label">0 / 0 г</span></div><div class="macro-bar"><div class="macro-fill" id="c-bar" style="background:linear-gradient(90deg,#b026ff,#00f0ff);width:0%"></div></div></div>
+    </div>
+    <div class="grid-2">
+      <div class="card">
+        <div class="stat-label">💧 Вода</div>
+        <div id="water-display" class="stat-value">0 / 0 мл</div>
+        <div class="grid-3">
+          <button class="btn btn-ghost btn-sm" data-water="200">+200</button>
+          <button class="btn btn-ghost btn-sm" data-water="300">+300</button>
+          <button class="btn btn-ghost btn-sm" data-water="500">+500</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="stat-label">👟 Шаги</div>
+        <div id="steps-display" class="stat-value">0</div>
+        <input type="number" id="steps-input" placeholder="Введи шаги">
+      </div>
+    </div>
+    <div class="card tip-card">
+      <h2>🤖 Совет дня</h2>
+      <div id="tip-text" style="font-size:14px;color:#e0d5ff"></div>
+    </div>
+  </div>
+
+  <div id="diary" class="page">
+    <div class="card">
+      <h2>🍽️ Добавить еду</h2>
+      <div class="grid-2" style="grid-template-columns:2fr 1fr;margin-bottom:10px">
+        <select id="d-meal">
+          <option value="breakfast">🌅 Завтрак</option>
+          <option value="lunch">🍲 Обед</option>
+          <option value="dinner">🌙 Ужин</option>
+          <option value="snack">🍎 Перекус</option>
+        </select>
+        <input id="d-grams" type="number" value="100" placeholder="г">
+      </div>
+      <input id="d-search" placeholder="🔍 Поиск продукта...">
+      <div id="d-results" style="margin-top:10px"></div>
+    </div>
+    <div id="diary-list"></div>
+  </div>
+
+  <div id="menu" class="page">
+    <button class="btn btn-primary" id="btn-gen-menu" style="margin-bottom:12px">🎲 Сгенерировать меню</button>
+    <div id="menu-content"></div>
+  </div>
+
+  <div id="progress" class="page">
+    <div class="card">
+      <h2>⚖️ Вес сегодня</h2>
+      <div class="grid-2" style="grid-template-columns:2fr 1fr">
+        <input id="weight-input" type="number" step="0.1" placeholder="кг">
+        <button class="btn btn-primary btn-sm" id="btn-save-weight">Записать</button>
+      </div>
+      <div id="weight-history" style="margin-top:12px"></div>
+    </div>
+    <div class="card">
+      <h2>📊 Калории за 7 дней</h2>
+      <div id="weekly-chart"></div>
+    </div>
+  </div>
+
+  <div id="profile" class="page">
+    <div class="card">
+      <h2>👤 Твои данные</h2>
+      <div id="profile-info"></div>
+    </div>
+    <div class="card">
+      <h2>🎯 Нормы</h2>
+      <div id="targets-info"></div>
+    </div>
+    <button class="btn btn-ghost" id="btn-export">📤 Экспорт JSON</button>
+    <button class="btn btn-ghost" id="btn-reset" style="color:var(--danger);margin-top:10px">🗑️ Сбросить всё</button>
+  </div>
+</div>
+
+<nav id="bottom-nav" style="display:none">
+  <button data-page="today" class="active"><span class="icon">🏠</span>Сегодня</button>
+  <button data-page="diary"><span class="icon">📔</span>Дневник</button>
+  <button data-page="menu"><span class="icon">🍽️</span>Меню</button>
+  <button data-page="progress"><span class="icon">📈</span>Прогресс</button>
+  <button data-page="profile"><span class="icon">👤</span>Профиль</button>
+</nav>
+
+<script>
+'use strict';
+window.addEventListener('error', function(e) { showError(e.message + ' (строка ' + e.lineno + ')'); });
+function showError(msg) {
+  var el = document.getElementById('error-banner');
+  var txt = document.getElementById('error-text');
+  if (!el || !txt) { console.error(msg); return; }
+  txt.textContent = msg; el.classList.add('show'); console.error(msg);
+}
+
+var FOODS = [
+  { id:'chicken_breast', name:'Куриная грудка (варёная)', kcal:165, protein:31, fat:3.6, carb:0 },
+  { id:'beef_lean', name:'Говядина (нежирная)', kcal:217, protein:26, fat:11.8, carb:0 },
+  { id:'turkey', name:'Индейка (грудка)', kcal:104, protein:17.1, fat:3, carb:0 },
+  { id:'salmon', name:'Лосось', kcal:208, protein:20, fat:13, carb:0 },
+  { id:'cod', name:'Треска', kcal:82, protein:18, fat:0.7, carb:0 },
+  { id:'tuna', name:'Тунец', kcal:116, protein:25.5, fat:0.8, carb:0 },
+  { id:'egg', name:'Яйцо куриное', kcal:143, protein:12.6, fat:9.5, carb:0.7 },
+  { id:'milk_25', name:'Молоко 2.5%', kcal:52, protein:2.8, fat:2.5, carb:4.7 },
+  { id:'kefir_1', name:'Кефир 1%', kcal:40, protein:3, fat:1, carb:4 },
+  { id:'yogurt_nat', name:'Йогурт натуральный', kcal:60, protein:3.5, fat:3.2, carb:4.3 },
+  { id:'cottage_5', name:'Творог 5%', kcal:121, protein:17, fat:5, carb:3 },
+  { id:'cheese', name:'Сыр твёрдый', kcal:350, protein:25, fat:27, carb:0 },
+  { id:'rice_white', name:'Рис белый (варёный)', kcal:130, protein:2.7, fat:0.3, carb:28 },
+  { id:'rice_brown', name:'Рис бурый (варёный)', kcal:123, protein:2.7, fat:1, carb:25.6 },
+  { id:'buckwheat', name:'Гречка (варёная)', kcal:110, protein:3.4, fat:1.1, carb:21 },
+  { id:'oats', name:'Овсянка (на воде)', kcal:88, protein:3, fat:1.7, carb:15 },
+  { id:'pasta', name:'Макароны (варёные)', kcal:131, protein:5, fat:1.1, carb:25 },
+  { id:'potato', name:'Картофель (варёный)', kcal:87, protein:2, fat:0.1, carb:20 },
+  { id:'broccoli', name:'Брокколи', kcal:34, protein:2.8, fat:0.4, carb:7 },
+  { id:'cucumber', name:'Огурец', kcal:15, protein:0.7, fat:0.1, carb:3.6 },
+  { id:'tomato', name:'Помидор', kcal:18, protein:0.9, fat:0.2, carb:3.9 },
+  { id:'apple', name:'Яблоко', kcal:52, protein:0.3, fat:0.2, carb:14 },
+  { id:'banana', name:'Банан', kcal:89, protein:1.1, fat:0.3, carb:23 },
+  { id:'orange', name:'Апельсин', kcal:47, protein:0.9, fat:0.1, carb:12 },
+  { id:'strawberry', name:'Клубника', kcal:32, protein:0.7, fat:0.3, carb:7.7 },
+  { id:'almond', name:'Миндаль', kcal:579, protein:21, fat:50, carb:22 },
+  { id:'olive_oil', name:'Масло оливковое', kcal:884, protein:0, fat:100, carb:0 },
+  { id:'lentils', name:'Чечевица (варёная)', kcal:116, protein:9, fat:0.4, carb:20 },
+  { id:'tofu', name:'Тофу', kcal:76, protein:8, fat:4.8, carb:1.9 },
+  { id:'bread_whole', name:'Хлеб цельнозерновой', kcal:247, protein:13, fat:4.2, carb:41 },
+  { id:'coffee', name:'Кофе чёрный', kcal:2, protein:0.1, fat:0, carb:0 },
+  { id:'tea', name:'Чай без сахара', kcal:0, protein:0, fat:0, carb:0 },
+  { id:'chocolate_dark', name:'Шоколад тёмный 70%', kcal:598, protein:7.8, fat:43, carb:46 },
+];
+var FOOD_MAP = {};
+FOODS.forEach(function(f) { FOOD_MAP[f.id] = f; });
+
+var DISHES = [
+  { id:'b1', name:'Овсянка с бананом', meal:'breakfast', diet:['regular','vegetarian','vegan'],
+    ingredients:[{foodId:'oats',grams:200},{foodId:'banana',grams:120},{foodId:'almond',grams:15}] },
+  { id:'b2', name:'Омлет с овощами', meal:'breakfast', diet:['regular','vegetarian','keto','lowcarb'],
+    ingredients:[{foodId:'egg',grams:100},{foodId:'tomato',grams:80},{foodId:'olive_oil',grams:5}] },
+  { id:'b3', name:'Творог с ягодами', meal:'breakfast', diet:['regular','vegetarian','lowcarb'],
+    ingredients:[{foodId:'cottage_5',grams:150},{foodId:'strawberry',grams:100}] },
+  { id:'l1', name:'Курица с гречкой и брокколи', meal:'lunch', diet:['regular'],
+    ingredients:[{foodId:'chicken_breast',grams:150},{foodId:'buckwheat',grams:180},{foodId:'broccoli',grams:120},{foodId:'olive_oil',grams:5}] },
+  { id:'l2', name:'Лосось с рисом', meal:'lunch', diet:['regular','lowcarb'],
+    ingredients:[{foodId:'salmon',grams:150},{foodId:'rice_brown',grams:180},{foodId:'olive_oil',grams:5}] },
+  { id:'l3', name:'Чечевичный суп с хлебом', meal:'lunch', diet:['vegetarian','vegan'],
+    ingredients:[{foodId:'lentils',grams:250},{foodId:'bread_whole',grams:30}] },
+  { id:'l4', name:'Индейка с салатом', meal:'lunch', diet:['regular','lowcarb'],
+    ingredients:[{foodId:'turkey',grams:150},{foodId:'cucumber',grams:100},{foodId:'olive_oil',grams:5}] },
+  { id:'d1', name:'Курица с салатом', meal:'dinner', diet:['regular','keto','lowcarb'],
+    ingredients:[{foodId:'chicken_breast',grams:150},{foodId:'cucumber',grams:150},{foodId:'tomato',grams:100},{foodId:'olive_oil',grams:10}] },
+  { id:'d2', name:'Творог с зеленью', meal:'dinner', diet:['regular','vegetarian','lowcarb'],
+    ingredients:[{foodId:'cottage_5',grams:200}] },
+  { id:'d3', name:'Тунец с овощами', meal:'dinner', diet:['regular','keto','lowcarb'],
+    ingredients:[{foodId:'tuna',grams:150},{foodId:'cucumber',grams:100},{foodId:'olive_oil',grams:10}] },
+  { id:'d4', name:'Овощное рагу с тофу', meal:'dinner', diet:['vegan','vegetarian'],
+    ingredients:[{foodId:'tofu',grams:150},{foodId:'tomato',grams:100},{foodId:'olive_oil',grams:10}] },
+  { id:'s1', name:'Яблоко + миндаль', meal:'snack', diet:['regular','vegetarian','vegan'],
+    ingredients:[{foodId:'apple',grams:180},{foodId:'almond',grams:20}] },
+  { id:'s2', name:'Молоко', meal:'snack', diet:['regular','vegetarian'],
+    ingredients:[{foodId:'milk_25',grams:250}] },
+  { id:'s3', name:'Горсть орехов', meal:'snack', diet:['regular','vegetarian','vegan','keto','lowcarb'],
+    ingredients:[{foodId:'almond',grams:30}] },
+  { id:'s4', name:'Апельсин', meal:'snack', diet:['regular','vegetarian','vegan'],
+    ingredients:[{foodId:'orange',grams:180}] },
+];
+
+var TIPS = [
+  'Пей стакан воды перед каждым приёмом пищи — это уменьшает аппетит.',
+  'Белок в каждом приёме пищи = дольше сытость.',
+  'Не пропускай завтрак — метаболизм скажет спасибо.',
+  'Сон меньше 7 часов повышает тягу к сладкому.',
+  '10 000 шагов — это ~300–400 ккал.',
+  'Ешь медленно: сигнал сытости приходит через 20 минут.',
+  'Овощи занимают половину тарелки.',
+];
+
+var STORE_KEY = 'nutribot-html-v3';
+var storageOK = true;
+function storageGet(key) { try { return localStorage.getItem(key); } catch(e) { storageOK=false; return null; } }
+function storageSet(key, val) { try { localStorage.setItem(key,val); return true; } catch(e) { storageOK=false; return false; } }
+function storageRemove(key) { try { localStorage.removeItem(key); } catch(e) {} }
+function uid() { return 'id_' + Date.now() + '_' + Math.random().toString(36).slice(2,9); }
+
+var state = { profile:null, targets:null, entries:[], days:{}, theme:'dark' };
+(function loadSaved() {
+  var raw = storageGet(STORE_KEY);
+  if (!raw) return;
+  try {
+    var parsed = JSON.parse(raw);
+    if (parsed && typeof parsed === 'object') {
+      for (var k in parsed) if (Object.prototype.hasOwnProperty.call(parsed,k)) state[k]=parsed[k];
+    }
+  } catch(e) {}
+})();
+function saveState() { storageSet(STORE_KEY, JSON.stringify(state)); }
+function todayISO() {
+  var d = new Date();
+  return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+}
+function $(id) { return document.getElementById(id); }
+function fmt(n) { return Math.round(n); }
+function calcBMR(p) {
+  return p.sex==='m' ? 10*p.weight+6.25*p.height-5*p.age+5 : 10*p.weight+6.25*p.height-5*p.age-161;
+}
+function calcTargets(p) {
+  var tdee = calcBMR(p) * p.activity;
+  var kcal = tdee * 0.8;
+  var min = p.sex==='f' ? 1200 : 1500;
+  if (kcal < min) kcal = min;
+  if (p.targetWeight > p.weight) kcal = tdee * 1.1;
+  var protein = Math.round(p.weight * 1.8);
+  var fat = Math.round(p.weight * 0.9);
+  var carb = Math.max(0, Math.round((kcal - protein*4 - fat*9)/4));
+  return { kcal:Math.round(kcal), protein:protein, fat:fat, carb:carb, water:Math.round(p.weight*30) };
+}
+function projectGoalDate(p) {
+  var d = new Date(); d.setDate(d.getDate() + p.weeksToGoal*7);
+  return d.toLocaleDateString('ru-RU',{day:'numeric',month:'long',year:'numeric'});
+}
+function dishMacros(d) {
+  var kcal=0,protein=0,fat=0,carb=0;
+  for (var i=0;i<d.ingredients.length;i++) {
+    var ing=d.ingredients[i]; var f=FOOD_MAP[ing.foodId]; if(!f) continue;
+    var k=ing.grams/100;
+    kcal+=f.kcal*k; protein+=f.protein*k; fat+=f.fat*k; carb+=f.carb*k;
+  }
+  return { kcal:Math.round(kcal), protein:+protein.toFixed(1), fat:+fat.toFixed(1), carb:+carb.toFixed(1) };
+}
+function getDay(date) { return state.days[date] || { date:date, water:0, steps:0, sleep:0, mood:0 }; }
+function updateDay(date, patch) {
+  var c = getDay(date);
+  var merged = { date:c.date, water:c.water, steps:c.steps, sleep:c.sleep, mood:c.mood };
+  for (var k in patch) if (Object.prototype.hasOwnProperty.call(patch,k)) merged[k]=patch[k];
+  state.days[date] = merged; saveState();
+}
+function applyTheme() { var b=$('theme-btn'); if (b) b.textContent='✨'; }
+function toggleTheme() {
+  showError('Тёмная неоновая тема — часть футуристического стиля ✨');
+  setTimeout(function() { var b=$('error-banner'); if (b) b.classList.remove('show'); }, 2000);
+}
+function switchPage(page) {
+  var pages=document.querySelectorAll('.page');
+  for (var i=0;i<pages.length;i++) pages[i].classList.remove('active');
+  var target=$(page); if (target) target.classList.add('active');
+  var navBtns=document.querySelectorAll('nav button');
+  for (var j=0;j<navBtns.length;j++) {
+    var b=navBtns[j];
+    if (b.getAttribute('data-page')===page) b.classList.add('active'); else b.classList.remove('active');
+  }
+  if (page==='today') renderToday();
+  else if (page==='diary') renderDiary();
+  else if (page==='progress') renderProgress();
+  else if (page==='profile') renderProfile();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function readOnboarding() {
+  return {
+    sex: $('ob-sex').value,
+    age: +$('ob-age').value || 30,
+    height: +$('ob-height').value || 165,
+    weight: +$('ob-weight').value || 70,
+    targetWeight: +$('ob-target').value || 60,
+    weeksToGoal: Math.max(1,+$('ob-weeks').value || 12),
+    activity: +$('ob-activity').value || 1.375,
+    diet: $('ob-diet').value || 'regular',
+    allergies:[], favorites:[], disliked:[],
+  };
+}
+function updatePreview() {
+  var p=readOnboarding(); var t=calcTargets(p);
+  $('preview-kcal').textContent = t.kcal + ' ккал/день';
+  $('preview-macros').textContent = 'Б '+t.protein+'г · Ж '+t.fat+'г · У '+t.carb+'г · 💧 '+t.water+'мл';
+  $('preview-date').textContent = '🎯 Цель '+p.targetWeight+' кг к '+projectGoalDate(p);
+}
+function saveProfile() {
+  try {
+    var p=readOnboarding();
+    state.profile=p; state.targets=calcTargets(p); saveState();
+    bootAfterProfile();
+    if (!storageOK) showError('Данные не сохраняются: браузер блокирует localStorage.');
+  } catch(e) { showError('saveProfile: '+e.message); }
+}
+function renderToday() {
+  if (!state.profile||!state.targets) return;
+  var date=todayISO();
+  var entries=state.entries.filter(function(e){return e.date===date;});
+  var consumed=entries.reduce(function(a,e){return a+e.kcal;},0);
+  var p=entries.reduce(function(a,e){return a+e.protein;},0);
+  var f=entries.reduce(function(a,e){return a+e.fat;},0);
+  var c=entries.reduce(function(a,e){return a+e.carb;},0);
+  var t=state.targets;
+  var pct=Math.min(1,consumed/t.kcal);
+  $('ring-progress').style.strokeDashoffset = 552.92*(1-pct);
+  $('ring-consumed').textContent=fmt(consumed);
+  $('ring-target').textContent='/ '+t.kcal+' ккал';
+  var ratio=consumed/t.kcal;
+  $('status-text').textContent = ratio<0.5?'🚀 Ты на середине пути!' : ratio<0.9?'⚡ Отлично идёшь!' : ratio<=1.05?'✅ Цель дня достигнута!' : '🔥 Сегодня перебор.';
+  var setMacro=function(id,val,max){
+    $(id+'-label').textContent=fmt(val)+' / '+max+' г';
+    $(id+'-bar').style.width=Math.min(100,(val/Math.max(1,max))*100)+'%';
+  };
+  setMacro('p',p,t.protein); setMacro('f',f,t.fat); setMacro('c',c,t.carb);
+  var day=getDay(date);
+  $('water-display').textContent=day.water+' / '+t.water+' мл';
+  $('steps-display').textContent=day.steps;
+}
+function addWater(ml) { var d=todayISO(); updateDay(d,{water:getDay(d).water+ml}); renderToday(); }
+function setSteps(val) { var d=todayISO(); updateDay(d,{steps:+val||0}); renderToday(); }
+function renderSearch() {
+  var q=($('d-search').value||'').trim().toLowerCase();
+  var results=q.length>0 ? FOODS.filter(function(f){return f.name.toLowerCase().indexOf(q)!==-1;}).slice(0,10) : [];
+  var container=$('d-results'); container.innerHTML='';
+  results.forEach(function(f){
+    var div=document.createElement('div'); div.className='search-result';
+    var left=document.createElement('div');
+    var name=document.createElement('div'); name.className='name'; name.textContent=f.name;
+    var meta=document.createElement('div'); meta.className='meta';
+    meta.textContent=f.kcal+' ккал · Б'+f.protein+' Ж'+f.fat+' У'+f.carb+' (на 100г)';
+    left.appendChild(name); left.appendChild(meta);
+    var plus=document.createElement('span'); plus.className='plus'; plus.textContent='＋';
+    div.appendChild(left); div.appendChild(plus);
+    div.addEventListener('click',function(){addFood(f.id);});
+    container.appendChild(div);
+  });
+}
+function addFood(foodId) {
+  var f=FOOD_MAP[foodId]; if (!f) return;
+  var grams=+$('d-grams').value||100;
+  var meal=$('d-meal').value;
+  var k=grams/100;
+  state.entries.push({
+    id:uid(), date:todayISO(), meal:meal, foodId:foodId, name:f.name, grams:grams,
+    kcal:Math.round(f.kcal*k), protein:+(f.protein*k).toFixed(1),
+    fat:+(f.fat*k).toFixed(1), carb:+(f.carb*k).toFixed(1),
+  });
+  saveState(); $('d-search').value=''; $('d-results').innerHTML=''; renderDiary();
+}
+function removeEntry(id) {
+  state.entries=state.entries.filter(function(e){return e.id!==id;});
+  saveState(); renderDiary();
+}
+function renderDiary() {
+  if (!state.profile) return;
+  var date=todayISO();
+  var meals=[
+    {key:'breakfast',label:'🌅 Завтрак'}, {key:'lunch',label:'🍲 Обед'},
+    {key:'dinner',label:'🌙 Ужин'}, {key:'snack',label:'🍎 Перекус'},
+  ];
+  var container=$('diary-list'); container.innerHTML='';
+  var hasAnything=false;
+  meals.forEach(function(m){
+    var items=state.entries.filter(function(e){return e.date===date&&e.meal===m.key;});
+    if (!items.length) return;
+    hasAnything=true;
+    var total=items.reduce(function(a,e){return a+e.kcal;},0);
+    var card=document.createElement('div'); card.className='card';
+    var header=document.createElement('div'); header.className='meal-header';
+    var hL=document.createElement('span'); hL.textContent=m.label;
+    var hR=document.createElement('span'); hR.className='kcal'; hR.textContent=total+' ккал';
+    header.appendChild(hL); header.appendChild(hR); card.appendChild(header);
+    items.forEach(function(e){
+      var row=document.createElement('div'); row.className='entry';
+      var left=document.createElement('div');
+      left.textContent=e.name;
+      var g=document.createElement('span');
+      g.style.color='var(--text-dim)'; g.style.marginLeft='6px'; g.textContent='· '+e.grams+'г';
+      left.appendChild(g);
+      var right=document.createElement('div');
+      right.style.cssText='display:flex;align-items:center;gap:10px';
+      var kS=document.createElement('span');
+      kS.style.cssText='color:var(--cyan);font-size:12px;font-weight:700';
+      kS.textContent=e.kcal+' ккал';
+      var del=document.createElement('button'); del.className='del'; del.textContent='✕';
+      del.addEventListener('click',function(){removeEntry(e.id);});
+      right.appendChild(kS); right.appendChild(del);
+      row.appendChild(left); row.appendChild(right);
+      card.appendChild(row);
+    });
+    container.appendChild(card);
+  });
+  if (!hasAnything) {
+    var note=document.createElement('div'); note.className='card notice';
+    note.textContent='✨ Пока ничего не добавлено. Найди продукт выше.';
+    container.appendChild(note);
+  }
+}
+function compatible(dish, p) {
+  if (dish.diet && dish.diet.indexOf(p.diet)===-1) return false;
+  return true;
+}
+function pickDish(meal, p) {
+  var pool=DISHES.filter(function(d){return d.meal===meal&&compatible(d,p);});
+  if (!pool.length) return null;
+  return pool[Math.floor(Math.random()*pool.length)];
+}
+function generateMenu() {
+  if (!state.profile||!state.targets) return;
+  var p=state.profile;
+  var meals=['breakfast','lunch','dinner','snack'];
+  var menu=[];
+  meals.forEach(function(m){var d=pickDish(m,p); if(d) menu.push(d);});
+  var container=$('menu-content'); container.innerHTML='';
+  var tk=0,tp=0,tf=0,tc=0;
+  menu.forEach(function(d){var m=dishMacros(d);tk+=m.kcal;tp+=m.protein;tf+=m.fat;tc+=m.carb;});
+  var totals=document.createElement('div'); totals.className='card preview-card';
+  totals.innerHTML='<div style="font-size:12px;color:var(--text-dim);text-transform:uppercase;font-weight:600">Итого за день</div>'+
+    '<div class="preview-kcal">'+tk+' ккал</div>'+
+    '<div style="font-size:13px;color:var(--text-dim);margin-top:4px">Б '+tp.toFixed(1)+' · Ж '+tf.toFixed(1)+' · У '+tc.toFixed(1)+' <span style="font-size:11px;opacity:0.7"> (цель: '+state.targets.kcal+')</span></div>';
+  container.appendChild(totals);
+  var mealLabels={breakfast:'🌅 Завтрак',lunch:'🍲 Обед',dinner:'🌙 Ужин',snack:'🍎 Перекус'};
+  menu.forEach(function(d){
+    var m=dishMacros(d);
+    var div=document.createElement('div'); div.className='card';
+    div.innerHTML='<div style="font-size:11px;color:var(--cyan);text-transform:uppercase;font-weight:700;margin-bottom:6px">'+mealLabels[d.meal]+'</div>'+
+      '<div style="font-weight:700;margin:4px 0;font-size:15px">'+d.name+'</div>'+
+      '<div style="font-size:12px;color:var(--text-dim);margin-top:6px">'+m.kcal+' ккал · Б'+m.protein+' Ж'+m.fat+' У'+m.carb+'</div>';
+    container.appendChild(div);
+  });
+  var agg={};
+  menu.forEach(function(d){d.ingredients.forEach(function(i){agg[i.foodId]=(agg[i.foodId]||0)+i.grams;});});
+  var shop=document.createElement('div'); shop.className='card';
+  var shopTitle=document.createElement('h2'); shopTitle.textContent='🛒 Список покупок';
+  shop.appendChild(shopTitle);
+  Object.keys(agg).forEach(function(foodId){
+    var f=FOOD_MAP[foodId];
+    var row=document.createElement('div'); row.className='entry';
+    row.innerHTML='<span>'+(f?f.name:foodId)+'</span><span style="color:var(--cyan);font-weight:700;font-size:13px">'+agg[foodId]+' г</span>';
+    shop.appendChild(row);
+  });
+  container.appendChild(shop);
+}
+function saveWeight() {
+  var val=+$('weight-input').value; if (!val) return;
+  updateDay(todayISO(),{weight:val}); $('weight-input').value=''; renderProgress();
+}
+function renderProgress() {
+  if (!state.profile) return;
+  var dates=Object.keys(state.days).sort();
+  var history=dates.filter(function(d){return state.days[d].weight;}).slice(-14);
+  var histEl=$('weight-history');
+  if (!history.length) {
+    histEl.innerHTML='<div class="notice">📉 Запиши вес пару раз.</div>';
+  } else {
+    var html='';
+    history.forEach(function(date){
+      html+='<div class="entry"><span>'+date+'</span><span style="font-weight:700;color:var(--cyan);font-size:14px">'+state.days[date].weight+' кг</span></div>';
+    });
+    histEl.innerHTML=html;
+  }
+  var chart=$('weekly-chart');
+  var last7=[];
+  for (var i=6;i>=0;i--) {
+    var d=new Date(); d.setDate(d.getDate()-i);
+    var iso=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+    var kcal=state.entries.filter(function(e){return e.date===iso;}).reduce(function(a,e){return a+e.kcal;},0);
+    last7.push({date:iso.slice(5),kcal:kcal});
+  }
+  var max=Math.max.apply(null,last7.map(function(d){return d.kcal;}).concat([state.targets.kcal]));
+  var html='';
+  last7.forEach(function(d){
+    var h=max?(d.kcal/max)*100:0;
+    var over=d.kcal>state.targets.kcal;
+    var bg=over?'linear-gradient(90deg,#ffb700,#ff2e97)':'linear-gradient(90deg,#00ff9d,#00f0ff)';
+    html+='<div class="chart-row"><span class="chart-date">'+d.date+'</span>'+
+      '<div class="chart-bar-wrap"><div class="chart-bar" style="width:'+h+'%;background:'+bg+'"></div></div>'+
+      '<span class="chart-value">'+d.kcal+'</span></div>';
+  });
+  chart.innerHTML=html;
+}
+function renderProfile() {
+  if (!state.profile||!state.targets) return;
+  var p=state.profile, t=state.targets;
+  var al={1.2:'Сидячий',1.375:'Лёгкий',1.55:'Средний',1.725:'Высокий',1.9:'Очень высокий'};
+  var dl={regular:'Обычное',vegetarian:'Вегетарианское',vegan:'Веган',keto:'Кето',lowcarb:'Низкоуглеводное'};
+  $('profile-info').innerHTML=
+    '<div class="info-row"><span class="label">Пол</span><span class="value">'+(p.sex==='m'?'Мужской':'Женский')+'</span></div>'+
+    '<div class="info-row"><span class="label">Возраст</span><span class="value">'+p.age+'</span></div>'+
+    '<div class="info-row"><span class="label">Рост</span><span class="value">'+p.height+' см</span></div>'+
+    '<div class="info-row"><span class="label">Вес</span><span class="value">'+p.weight+' → '+p.targetWeight+' кг</span></div>'+
+    '<div class="info-row"><span class="label">Активность</span><span class="value">'+(al[p.activity]||p.activity)+'</span></div>'+
+    '<div class="info-row"><span class="label">Питание</span><span class="value">'+(dl[p.diet]||p.diet)+'</span></div>';
+  $('targets-info').innerHTML=
+    '<div class="info-row"><span class="label">🔥 Калории</span><span class="value">'+t.kcal+' ккал</span></div>'+
+    '<div class="info-row"><span class="label">🥩 Белки</span><span class="value">'+t.protein+' г</span></div>'+
+    '<div class="info-row"><span class="label">🥑 Жиры</span><span class="value">'+t.fat+' г</span></div>'+
+    '<div class="info-row"><span class="label">🍞 Углеводы</span><span class="value">'+t.carb+' г</span></div>'+
+    '<div class="info-row"><span class="label">💧 Вода</span><span class="value">'+t.water+' мл</span></div>';
+}
+function exportJSON() {
+  var blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'});
+  var url=URL.createObjectURL(blob);
+  var a=document.createElement('a'); a.href=url; a.download='nutribot-export.json'; a.click();
+  URL.revokeObjectURL(url);
+}
+function resetAll() {
+  if (!confirm('Сбросить всё?')) return;
+  storageRemove(STORE_KEY); location.reload();
+}
+function bootAfterProfile() {
+  $('onboarding').classList.remove('active');
+  $('bottom-nav').style.display='grid';
+  $('tip-text').textContent=TIPS[Math.floor(Math.random()*TIPS.length)];
+  switchPage('today');
+}
+function attachHandlers() {
+  var bs=$('btn-start'); if (bs) bs.addEventListener('click',saveProfile);
+  ['ob-sex','ob-age','ob-height','ob-weight','ob-target','ob-weeks','ob-activity','ob-diet'].forEach(function(id){
+    var el=$(id); if (el) el.addEventListener('input',updatePreview);
+  });
+  updatePreview();
+  var tb=$('theme-btn'); if (tb) tb.addEventListener('click',toggleTheme);
+  document.querySelectorAll('nav button').forEach(function(b){
+    b.addEventListener('click',function(){switchPage(b.getAttribute('data-page'));});
+  });
+  document.querySelectorAll('[data-water]').forEach(function(b){
+    b.addEventListener('click',function(){addWater(+b.getAttribute('data-water'));});
+  });
+  var si=$('steps-input'); if (si) si.addEventListener('change',function(){setSteps(si.value);});
+  var ds=$('d-search'); if (ds) ds.addEventListener('input',renderSearch);
+  var bm=$('btn-gen-menu'); if (bm) bm.addEventListener('click',generateMenu);
+  var bw=$('btn-save-weight'); if (bw) bw.addEventListener('click',saveWeight);
+  var be=$('btn-export'); if (be) be.addEventListener('click',exportJSON);
+  var br=$('btn-reset'); if (br) br.addEventListener('click',resetAll);
+}
+function boot() {
+  applyTheme(); attachHandlers();
+  if (state.profile&&state.targets) bootAfterProfile();
+  else $('onboarding').classList.add('active');
+}
+if (document.readyState==='loading') document.addEventListener('DOMContentLoaded',boot);
+else boot();
+
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load',function(){
+    navigator.serviceWorker.register('./sw.js')
+      .then(function(reg){console.log('✅ SW OK:',reg.scope);})
+      .catch(function(err){console.warn('❌ SW:',err);});
+  });
+}
+</script>
+</body>
+</html> 
